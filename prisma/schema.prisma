@@ -1,0 +1,161 @@
+// Tatts Import — modelo de datos
+// Dinero: siempre en pesos colombianos ENTEROS (Int). El COP no usa centavos en la práctica
+// y los enteros evitan errores de redondeo de Float. Máx. Int de Postgres ≈ 2.147 millones de COP
+// por campo, de sobra para precios de calzado y pedidos mayoristas.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ModalidadVenta {
+  UNIDAD
+  PAR
+  DOCENA
+  CAJA
+}
+
+enum EstadoPedido {
+  PENDIENTE_WPP
+  COMPLETADO
+  CANCELADO
+}
+
+enum CategoriaCalzado {
+  DAMA
+  CABALLERO
+  NINO
+  DEPORTIVO
+  CASUAL
+}
+
+enum Transportadora {
+  INTER_RAPIDISIMO
+  SERVIENTREGA
+  COORDINADORA
+  ENVIA
+}
+
+model Producto {
+  id          String           @id @default(cuid())
+  /// Código interno de la referencia (ej. "TI-1001"). Único.
+  referencia  String           @unique
+  slug        String           @unique
+  nombre      String
+  descripcion String?
+  categoria   CategoriaCalzado
+
+  /// Precios por modalidad en COP. null = la referencia no se vende en esa modalidad.
+  precioUnidad Int?
+  precioPar    Int?
+  /// Precio TOTAL de la docena (12 pares).
+  precioDocena Int?
+  /// Precio TOTAL de la caja (paresPorCaja pares).
+  precioCaja   Int?
+  paresPorCaja Int  @default(12)
+
+  /// Tallas disponibles, ordenadas (ej. [35, 36, 37, 38, 39, 40]).
+  tallas      Int[]
+  /// Curva estándar de la docena: { "35": 1, "36": 2, ... } — suma 12.
+  curvaDocena Json
+  /// Curva estándar de la caja — suma paresPorCaja.
+  curvaCaja   Json
+
+  activo Boolean @default(true)
+
+  imagenId String?         @unique
+  imagen   ImagenProducto? @relation(fields: [imagenId], references: [id], onDelete: SetNull)
+
+  items ItemPedido[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([activo, categoria])
+}
+
+/// Fotos guardadas en Postgres (ya comprimidas a WebP en el servidor).
+/// Tabla aparte para que listar productos nunca cargue los bytes.
+model ImagenProducto {
+  id        String    @id @default(cuid())
+  mime      String
+  datos     Bytes
+  ancho     Int
+  alto      Int
+  peso      Int
+  createdAt DateTime  @default(now())
+  producto  Producto?
+}
+
+model Pedido {
+  id     String @id @default(cuid())
+  /// Consecutivo visible (#1001, #1002...). La secuencia arranca en 1001 (ver migración inicial).
+  numero Int    @unique @default(autoincrement())
+  /// Token no adivinable para la página pública del pedido. El consecutivo nunca se usa como llave pública.
+  token  String @unique @default(uuid())
+
+  estado EstadoPedido @default(PENDIENTE_WPP)
+
+  clienteNombre   String
+  /// Celular normalizado con indicativo y sin "+": 573001234567
+  clienteTelefono String
+  ciudad          String
+  /// Opcional: el cliente puede no tener preferencia.
+  transportadora  Transportadora?
+
+  /// Total estimado calculado en el servidor con los precios del catálogo
+  /// (nunca se confía en el precio que manda el navegador).
+  total       Int
+  /// Valor por el que realmente se cerró la venta en WhatsApp (puede diferir del estimado).
+  valorFinal  Int?
+  /// Ganancia de la venta, si el administrador la quiere registrar.
+  ganancia    Int?
+
+  /// Evita pedidos duplicados por doble clic o reintentos con mala señal.
+  claveIdempotencia String @unique
+
+  completadoAt DateTime?
+  canceladoAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items ItemPedido[]
+
+  @@index([createdAt])
+  @@index([estado, createdAt])
+}
+
+model ItemPedido {
+  id String @id @default(cuid())
+
+  pedidoId String
+  pedido   Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  /// Se conserva el historial aunque la referencia se elimine del catálogo.
+  productoId String?
+  producto   Producto? @relation(fields: [productoId], references: [id], onDelete: SetNull)
+
+  // Copia del producto al momento del pedido (el catálogo puede cambiar después).
+  referencia     String
+  nombreProducto String
+
+  modalidad    ModalidadVenta
+  /// UNIDAD / PAR: talla elegida por el cliente.
+  talla        Int?
+  /// DOCENA / CAJA: curva por paquete, { "37": 2, "38": 3, ... }.
+  curva        Json?
+  /// Cantidad de la modalidad (ej. 2 docenas).
+  cantidad     Int
+  /// Pares físicos de la línea (pares por paquete × cantidad).
+  paresTotales Int
+
+  precioUnitario Int
+  subtotal       Int
+
+  @@index([pedidoId])
+  @@index([referencia])
+}

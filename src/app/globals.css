@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/*
+ * Identidad Tatts Import (sale del logo): carbón neutro + oro metálico,
+ * y el contorno negro con sombra dura de las letras del logo convertido
+ * en el lenguaje "sticker" de precios y botones principales.
+ */
+@theme {
+  --color-carbon-950: #232323;
+  --color-carbon-900: #2c2c2c;
+  --color-carbon-850: #333333;
+  --color-carbon-800: #3b3b3b;
+  --color-carbon-700: #4a4a4a;
+  --color-carbon-600: #5c5c5c;
+  --color-carbon-400: #9a9a9a;
+  --color-carbon-300: #bdbdbd;
+
+  --color-hueso: #f7f4ec;
+  --color-oro: #f2c230;
+  --color-oro-claro: #ffe27a;
+  --color-oro-hondo: #c69d25;
+
+  --color-whatsapp: #25d366;
+  --color-papel: #efefec;
+  --color-tinta: #1d1d1b;
+
+  /* Anton para títulos, precios y cifras; Montserrat para todo lo demás. */
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), ui-sans-serif, sans-serif;
+
+  --shadow-sticker: 3px 3px 0 0 #000;
+  --shadow-sticker-sm: 2px 2px 0 0 #000;
+
+  --ease-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+    /* Anton tiene un solo peso: el navegador nunca debe "engordarla" con negrilla falsa.
+       Montserrat es variable, así que tampoco la necesita. */
+    font-synthesis-weight: none;
+  }
+
+  body {
+    background: var(--color-carbon-850);
+    color: var(--color-hueso);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern";
+  }
+
+  /* El panel interno es claro: se nota de inmediato que no es la tienda. */
+  body:has(.tema-panel) {
+    background: var(--color-papel);
+    color: var(--color-tinta);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-oro);
+    outline-offset: 2px;
+  }
+
+  .tema-panel :focus-visible {
+    outline-color: var(--color-tinta);
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* evita el zoom automático de iOS al enfocar */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes rebote {
+  0% {
+    transform: translateY(12px) scale(0.97);
+  }
+  60% {
+    transform: translateY(-3px) scale(1.01);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@layer components {
+  /* Botón / etiqueta "sticker": borde negro + sombra dura, como las letras del logo. */
+  .sticker {
+    border: 2px solid #000;
+    box-shadow: var(--shadow-sticker);
+    transition:
+      transform 120ms var(--ease-salida),
+      box-shadow 120ms var(--ease-salida);
+  }
+  .sticker:where(button, a):active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 #000;
+  }
+
+  /* Titular con el tratamiento del logo: relleno oro, contorno y sombra negra. */
+  .titulo-oro {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em; /* aire para el contorno y la sombra entre letras condensadas */
+    background: linear-gradient(180deg, var(--color-oro-claro) 10%, var(--color-oro) 55%, var(--color-oro-hondo) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #000;
+    filter: drop-shadow(3px 3px 0 #000);
+  }
+
+  /* Precios y cifras sueltas (totales, indicadores): Anton, como una etiqueta de precio.
+     Anton no trae cifras de ancho fijo; las tablas usan Montserrat con tabular-nums. */
+  .cifra {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+
+  .oro-metal {
+    background: linear-gradient(180deg, var(--color-oro-claro) 0%, var(--color-oro) 45%, var(--color-oro-hondo) 100%);
+    color: #000;
+  }
+
+  .fila-desliza {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .fila-desliza::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Carrito: hoja inferior en el celular, panel lateral derecho en escritorio. */
+  .panel-carrito {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    height: 92dvh;
+    max-height: 92dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--color-carbon-900);
+    color: var(--color-hueso);
+    transition:
+      transform 260ms var(--ease-salida),
+      opacity 200ms ease,
+      overlay 260ms allow-discrete,
+      display 260ms allow-discrete;
+  }
+  .panel-carrito:not([open]) {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+  @starting-style {
+    .panel-carrito[open] {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+  }
+  .panel-carrito::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  @media (min-width: 768px) {
+    .panel-carrito {
+      margin: 0 0 0 auto;
+      width: 28rem;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border-left: 2px solid #000;
+    }
+    .panel-carrito:not([open]) {
+      transform: translateX(48px);
+    }
+    @starting-style {
+      .panel-carrito[open] {
+        transform: translateX(48px);
+      }
+    }
+  }
+}
