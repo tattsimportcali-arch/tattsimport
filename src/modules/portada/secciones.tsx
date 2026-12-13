@@ -32,7 +32,7 @@ export function TituloSeccion({
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
       <div className="flex min-w-0 flex-1 items-end gap-5">
-        <h2 id={id} className="shrink-0 text-[28px] leading-none sm:text-4xl">
+        <h2 id={id} className="min-w-0 text-[24px] leading-[1.1] min-[400px]:text-[28px] sm:text-4xl sm:leading-none">
           {destacado ? (
             <>
               <span className="brocha">{inicio}</span>{" "}
