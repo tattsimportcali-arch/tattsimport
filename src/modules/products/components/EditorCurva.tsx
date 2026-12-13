@@ -39,7 +39,7 @@ export function EditorCurva({ tallas, valor, onChange, total, base, tema = "tien
         <span
           className={cx(
             "text-sm font-bold tabular-nums",
-            cuadra ? (tema === "tienda" ? "text-oro" : "text-emerald-700") : "text-red-500",
+            cuadra ? (tema === "tienda" ? "text-oro-texto" : "text-emerald-700") : "text-red-500",
           )}
           aria-live="polite"
         >
@@ -55,7 +55,7 @@ export function EditorCurva({ tallas, valor, onChange, total, base, tema = "tien
               key={talla}
               className={cx(
                 "flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5",
-                tema === "tienda" ? "bg-carbon-950" : "border border-black/10 bg-white",
+                tema === "tienda" ? "border border-linea bg-fondo" : "border border-black/10 bg-white",
                 n === 0 && "opacity-60",
               )}
             >
@@ -84,7 +84,7 @@ export function EditorCurva({ tallas, valor, onChange, total, base, tema = "tien
             onClick={() => onChange(referencia)}
             className={cx(
               "inline-flex items-center gap-1 underline underline-offset-2",
-              tema === "tienda" ? "text-carbon-300 hover:text-hueso" : "text-black/60 hover:text-tinta",
+              tema === "tienda" ? "text-suave hover:text-texto" : "text-black/60 hover:text-tinta",
             )}
           >
             <RotateCcw className="size-3.5" aria-hidden />

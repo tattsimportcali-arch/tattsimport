@@ -17,7 +17,7 @@ export function TarjetaProducto({
 }) {
   const href = `/producto/${producto.slug}`;
   return (
-    <article className="flex w-full flex-col overflow-hidden rounded-2xl bg-carbon-800">
+    <article className="flex w-full flex-col overflow-hidden rounded-2xl border border-linea bg-superficie">
       <Link href={href} className="relative block" tabIndex={-1} aria-hidden>
         <FotoProducto
           imagenId={producto.imagenId}
@@ -38,7 +38,7 @@ export function TarjetaProducto({
               {producto.nombre}
             </Link>
           </h3>
-          <p className="mt-0.5 text-xs text-carbon-300">Ref. {producto.referencia}</p>
+          <p className="mt-0.5 text-xs text-suave">Ref. {producto.referencia}</p>
         </div>
         <div className="mt-auto">
           <SelectorCompra producto={producto} modalidadInicial={modalidad} />

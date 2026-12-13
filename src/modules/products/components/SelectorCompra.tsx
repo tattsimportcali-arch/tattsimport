@@ -53,7 +53,7 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
     return () => clearTimeout(t);
   }, [agregado]);
 
-  if (!modalidad) return <p className="text-xs text-carbon-300">Sin precios publicados</p>;
+  if (!modalidad) return <p className="text-xs text-suave">Sin precios publicados</p>;
 
   const info = MODALIDAD_INFO[modalidad];
   const precio = precioModalidad(producto, modalidad) ?? 0;
@@ -104,7 +104,7 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
                 esPagina ? "flex-col gap-0.5 py-2.5 text-sm" : "h-9 text-[13px]",
                 m === modalidad
                   ? "border-oro bg-oro text-black"
-                  : "border-carbon-600 text-hueso hover:border-carbon-400",
+                  : "border-linea-fuerte text-texto hover:border-texto/40",
               )}
             >
               <input
@@ -120,7 +120,7 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
               />
               {MODALIDAD_INFO[m].etiqueta}
               {esPagina && (
-                <span className={cx("text-xs font-bold tabular-nums", m === modalidad ? "text-black/75" : "text-carbon-300")}>
+                <span className={cx("text-xs font-bold tabular-nums", m === modalidad ? "text-black/75" : "text-suave")}>
                   {formatCOP(precioModalidad(producto, m) ?? 0)}
                 </span>
               )}
@@ -139,7 +139,7 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
         >
           {formatCOP(precio)}
         </span>
-        <p className="mt-1 text-xs text-carbon-300">
+        <p className="mt-1 text-xs text-suave">
           {modalidad === "DOCENA" && <>12 pares, {formatCOP(porPar ?? 0)} el par</>}
           {modalidad === "CAJA" && (
             <>
@@ -166,9 +166,9 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
             }}
             aria-invalid={avisoTalla || undefined}
             className={cx(
-              "w-full rounded-lg border-2 bg-carbon-950 px-2.5 font-semibold text-hueso focus:border-oro focus:outline-none",
+              "w-full rounded-lg border-2 bg-fondo px-2.5 font-semibold text-texto focus:border-oro focus:outline-none",
               esPagina ? "h-12" : "h-10 text-sm",
-              avisoTalla ? "border-red-400" : "border-carbon-600",
+              avisoTalla ? "border-red-500" : "border-linea-fuerte",
             )}
           >
             <option value="" disabled>
@@ -180,7 +180,7 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
               </option>
             ))}
           </select>
-          {avisoTalla && <p className="mt-1 text-xs text-red-300">Elige una talla</p>}
+          {avisoTalla && <p className="mt-1 text-xs font-semibold text-red-600 oscuro:text-red-300">Elige una talla</p>}
         </div>
       ) : esPagina && curva ? (
         <EditorCurva
@@ -192,7 +192,7 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
           titulo={`Curva por ${modalidad === "DOCENA" ? "docena" : "caja"}`}
         />
       ) : (
-        <p className="text-xs text-carbon-300">
+        <p className="text-xs text-suave">
           Curva surtida, tallas {producto.tallas[0]} a {producto.tallas[producto.tallas.length - 1]}
         </p>
       )}

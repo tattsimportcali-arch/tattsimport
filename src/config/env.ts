@@ -12,6 +12,12 @@ const celularCO = z
   .trim()
   .regex(/^57\d{10}$/, "Debe ir con indicativo y sin '+', ej: 573001234567");
 
+/** URL opcional: vacía o ausente = no se muestra (p. ej. redes que aún no existen). */
+const urlOpcional = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.url().optional(),
+);
+
 const schema = z.object({
   DATABASE_URL: z.url(),
   SITE_URL: z.url(),
@@ -21,6 +27,10 @@ const schema = z.object({
 
   /** WhatsApp oficial de Pedidos de Tatts Import (con indicativo, sin "+"). */
   WHATSAPP_PEDIDOS: celularCO,
+
+  /** Redes de la tienda (opcionales): si no están, su icono no aparece. */
+  INSTAGRAM_URL: urlOpcional,
+  TIKTOK_URL: urlOpcional,
 });
 
 export type ServerEnv = z.infer<typeof schema>;

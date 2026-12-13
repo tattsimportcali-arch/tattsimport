@@ -10,7 +10,7 @@ export function BotonCarrito() {
     <button
       type="button"
       onClick={abrirCarrito}
-      className="relative grid size-11 place-items-center rounded-full bg-carbon-800 hover:bg-carbon-700"
+      className="relative grid size-11 place-items-center rounded-full bg-realce text-texto transition-colors hover:bg-linea-fuerte"
       aria-label={referencias > 0 ? `Abrir carrito: ${referencias} referencias` : "Abrir carrito (vacío)"}
     >
       <ShoppingBag className="size-5" aria-hidden />

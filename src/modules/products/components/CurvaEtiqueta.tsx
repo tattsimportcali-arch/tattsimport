@@ -16,7 +16,7 @@ export function CurvaEtiqueta({
 }) {
   const entradas = Object.entries(limpiarCurva(curva));
   if (entradas.length === 0) return null;
-  const borde = tema === "tienda" ? "border-carbon-600" : "border-black/15";
+  const borde = tema === "tienda" ? "border-linea-fuerte" : "border-black/15";
   return (
     <table
       className={cx("border-collapse text-center text-xs tabular-nums", className)}
@@ -24,7 +24,7 @@ export function CurvaEtiqueta({
     >
       <tbody>
         <tr>
-          <th scope="row" className={cx("border px-1.5 py-1 text-left font-medium", borde, tema === "tienda" ? "text-carbon-300" : "text-black/55")}>
+          <th scope="row" className={cx("border px-1.5 py-1 text-left font-medium", borde, tema === "tienda" ? "text-suave" : "text-black/55")}>
             Talla
           </th>
           {entradas.map(([talla]) => (
@@ -34,7 +34,7 @@ export function CurvaEtiqueta({
           ))}
         </tr>
         <tr>
-          <th scope="row" className={cx("border px-1.5 py-1 text-left font-medium", borde, tema === "tienda" ? "text-carbon-300" : "text-black/55")}>
+          <th scope="row" className={cx("border px-1.5 py-1 text-left font-medium", borde, tema === "tienda" ? "text-suave" : "text-black/55")}>
             Pares
           </th>
           {entradas.map(([talla, n]) => (

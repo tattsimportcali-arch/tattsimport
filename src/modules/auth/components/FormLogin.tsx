@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { btnOro, campoTienda, cx } from "@/components/ui/estilos";
+import { btnOro, campoOscuro, cx } from "@/components/ui/estilos";
 import { iniciarSesion, type EstadoLogin } from "../actions";
 
 const inicial: EstadoLogin = { error: null };
@@ -25,7 +25,7 @@ export function FormLogin({ destino }: { destino: string }) {
           autoFocus
           aria-invalid={estado.error ? true : undefined}
           aria-describedby={estado.error ? "login-error" : undefined}
-          className={campoTienda}
+          className={campoOscuro}
         />
       </div>
       {estado.error && (

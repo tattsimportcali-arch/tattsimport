@@ -10,8 +10,10 @@ ver reportes **diarios, semanales y mensuales**.
 - **Next.js 16** (App Router, Server Actions, Cache Components) + **TypeScript**
 - **Prisma 7** (driver adapter `pg`) + **PostgreSQL**
 - **Tailwind CSS 4**, **Zod 4**, `jose` (sesión), `sharp` (fotos)
-- Tipografía: **Anton** (títulos, precios y cifras) + **Montserrat** (textos), vía `next/font`: se descargan
-  en la build y se sirven desde el mismo dominio, sin llamadas a Google.
+- Tipografía: **Permanent Marker** (titulares de brocha), **Anton** (precios y cifras) y **Montserrat** (textos),
+  vía `next/font`: se descargan en la build y se sirven desde el mismo dominio, sin llamadas a Google.
+- **Modo claro / oscuro** con botón en el encabezado: claro por defecto, se recuerda la elección y se aplica
+  antes de pintar (sin destello). Los colores de la tienda son variables (`--t-*` en `globals.css`).
 - Monolito modular: la lógica vive en `src/modules/*`; `src/app` solo compone pantallas.
 
 ## Arranque rápido
@@ -37,6 +39,7 @@ npm run dev                 # http://localhost:3000  ·  panel: /admin
 | `ADMIN_PASSWORD` | Contraseña del panel (mín. 10 caracteres). Cambiarla cierra todas las sesiones |
 | `AUTH_SECRET` | Secreto para firmar la sesión (mín. 32 caracteres aleatorios) |
 | `SITE_URL` | URL pública (enlaces y fotos en WhatsApp). En Vercel es opcional: usa el dominio del proyecto |
+| `INSTAGRAM_URL`, `TIKTOK_URL` | Opcionales. Si están, aparecen sus iconos en la barra superior, la banda de comunidad y el pie |
 
 La build no necesita estas variables ni la base de datos: se validan al primer uso real.
 
@@ -62,6 +65,15 @@ La build no necesita estas variables ni la base de datos: se validan al primer u
 - **Pedidos:** resumen de hoy, filtros (Hoy, Pendientes, Completados, Cancelados) y búsqueda. Marcar **Completado** o **Cancelado** es un clic. Al completar se puede registrar el **valor final** y la **ganancia**. Botón para buscar la mercancía en los **grupos de difusión** de bodegas.
 - **Catálogo:** edición rápida para el día a día (precios por modalidad y "visible en la tienda" de todas las referencias, guardado en bloque), crear o duplicar referencias ("crear otra parecida"), tallas típicas por categoría, foto desde el celular (se comprime antes de subir), compartir una referencia o las **novedades de hoy** en listas de difusión de clientes.
 - **Reportes:** Diario, Semanal (lunes a domingo) y Mensual, con navegación a períodos anteriores: pedidos generados vs. completados, vendido, estimado pendiente, ticket promedio, ganancia, unidades/pares/docenas/cajas movidas, top 5 referencias, tabla por día y **descarga CSV**.
+
+## Tienda: portada y catálogo
+
+- `/` portada: carrusel (3 diapositivas), beneficios, **Nuevos lanzamientos** (las 8 referencias más recientes),
+  **Categorías** (Dama, Caballero, Niños, con la foto de su referencia más reciente), Quédate conectado
+  (novedades por WhatsApp) y la banda de comunidad.
+- `/catalogo` catálogo completo con búsqueda y filtros por categoría y modalidad.
+- Fotos del carrusel: `public/hero/zapato-claro.webp` (modo claro) y `zapato-oscuro.webp` (modo oscuro).
+  Para cambiarlas, reemplaza esos archivos por fotos propias con proporción parecida (cerca de 1:1).
 
 ## Estructura
 

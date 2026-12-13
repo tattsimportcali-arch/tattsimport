@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-carbon-900 px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-carbon-900 px-4 py-10 text-hueso [color-scheme:dark]">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <LogoTatts tamano={96} prioridad />

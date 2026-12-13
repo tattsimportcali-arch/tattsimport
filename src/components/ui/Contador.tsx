@@ -19,7 +19,7 @@ export function Contador({ valor, onChange, min = 0, max = 500, etiqueta, tema =
     "grid place-items-center rounded-lg transition-colors disabled:opacity-30",
     tamano === "md" ? "size-10" : "size-8",
     tema === "tienda"
-      ? "bg-carbon-700 text-hueso hover:bg-carbon-600"
+      ? "bg-realce text-texto hover:bg-linea-fuerte"
       : "border border-black/15 bg-white text-tinta hover:border-black/30",
   );
   return (

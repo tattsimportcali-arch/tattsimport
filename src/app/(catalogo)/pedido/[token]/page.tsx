@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export default function PedidoPage({ params, searchParams }: PageProps<"/pedido/[token]">) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 md:py-10">
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-carbon-900" aria-busy="true" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl border border-linea bg-superficie" aria-busy="true" />}>
         <DetallePedido params={params} searchParams={searchParams} />
       </Suspense>
     </div>
@@ -47,10 +47,10 @@ async function DetallePedido({
   return (
     <div className="flex flex-col gap-6">
       <header className="text-center">
-        <p className="text-sm text-carbon-300">{formatFechaLarga(pedido.createdAt)}</p>
+        <p className="text-sm text-suave">{formatFechaLarga(pedido.createdAt)}</p>
         <h1 className="titulo-oro mt-2 text-5xl sm:text-6xl">Pedido #{pedido.numero}</h1>
         <p className="mt-3 text-lg font-semibold">{recienEnviado ? "¡Pedido guardado!" : estado.titulo}</p>
-        <p className="mx-auto mt-1 max-w-[44ch] text-carbon-300">
+        <p className="mx-auto mt-1 max-w-[44ch] text-suave">
           {recienEnviado
             ? "Abrimos WhatsApp con tu pedido: envía el mensaje y te confirmamos disponibilidad, pago y envío. Si no se abrió, toca el botón."
             : estado.detalle}
@@ -59,11 +59,11 @@ async function DetallePedido({
 
       {pedido.estado !== "CANCELADO" && <AbrirWhatsApp href={enlace} token={token} automatico={recienEnviado} />}
 
-      <section aria-labelledby="titulo-resumen" className="rounded-3xl bg-carbon-900 p-4 sm:p-5">
+      <section aria-labelledby="titulo-resumen" className="rounded-3xl border border-linea bg-superficie p-4 sm:p-5">
         <h2 id="titulo-resumen" className="font-display text-2xl">
           Resumen
         </h2>
-        <ul className="mt-4 flex flex-col divide-y divide-carbon-700">
+        <ul className="mt-4 flex flex-col divide-y divide-linea">
           {pedido.items.map((item) => (
             <li key={item.id} className="flex gap-3 py-3 first:pt-0">
               <FotoProducto imagenId={item.imagenId} nombre={item.nombreProducto} sizes="64px" className="size-16 shrink-0 rounded-xl" />
@@ -72,7 +72,7 @@ async function DetallePedido({
                   <p className="leading-snug font-semibold">{item.nombreProducto}</p>
                   <p className="font-bold tabular-nums">{formatCOP(item.subtotal)}</p>
                 </div>
-                <p className="text-xs text-carbon-300">
+                <p className="text-xs text-suave">
                   Ref. {item.referencia}. {lineaModalidad(item)}
                   {!MODALIDAD_INFO[item.modalidad].porCurva && item.talla != null && <>, talla {item.talla}</>}
                 </p>
@@ -85,32 +85,32 @@ async function DetallePedido({
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex items-baseline justify-between border-t border-carbon-700 pt-3">
-          <span className="text-carbon-300">Total estimado</span>
+        <div className="mt-3 flex items-baseline justify-between border-t border-linea pt-3">
+          <span className="text-suave">Total estimado</span>
           <span className="cifra text-3xl">{formatCOP(pedido.total)}</span>
         </div>
         <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-carbon-300">Nombre</dt>
+            <dt className="text-suave">Nombre</dt>
             <dd className="font-semibold">{pedido.clienteNombre}</dd>
           </div>
           <div>
-            <dt className="text-carbon-300">WhatsApp</dt>
+            <dt className="text-suave">WhatsApp</dt>
             <dd className="font-semibold">{formatCelular(pedido.clienteTelefono)}</dd>
           </div>
           <div>
-            <dt className="text-carbon-300">Envío</dt>
+            <dt className="text-suave">Envío</dt>
             <dd className="font-semibold">
               {pedido.ciudad}
-              {pedido.transportadora && <span className="font-normal text-carbon-300">, por {TRANSPORTADORA_NOMBRE[pedido.transportadora]}</span>}
+              {pedido.transportadora && <span className="font-normal text-suave">, por {TRANSPORTADORA_NOMBRE[pedido.transportadora]}</span>}
             </dd>
           </div>
         </dl>
       </section>
 
-      <p className="text-center text-sm text-carbon-300">
+      <p className="text-center text-sm text-suave">
         Guarda este enlace para ver tu pedido.{" "}
-        <Link href="/" className="text-oro underline underline-offset-2">
+        <Link href="/catalogo" className="font-semibold text-oro-texto underline underline-offset-2">
           Seguir viendo el catálogo
         </Link>
       </p>

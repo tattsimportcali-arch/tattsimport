@@ -8,7 +8,7 @@ export const CATEGORIAS = [
   CategoriaCalzado.CASUAL,
 ] as const;
 
-/** `slug` es lo que va en la URL del catálogo: /?categoria=nino */
+/** `slug` es lo que va en la URL del catálogo: /catalogo?categoria=nino */
 export const CATEGORIA_INFO: Record<CategoriaCalzado, { etiqueta: string; slug: string }> = {
   DAMA: { etiqueta: "Dama", slug: "dama" },
   CABALLERO: { etiqueta: "Caballero", slug: "caballero" },
