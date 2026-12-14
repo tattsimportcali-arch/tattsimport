@@ -57,7 +57,7 @@ export async function guardarProducto(_prev: EstadoFormProducto, formData: FormD
   }
   const d = parsed.data;
 
-  if ([d.precioUnidad, d.precioPar, d.precioDocena, d.precioCaja].every((p) => p == null)) {
+  if ([d.precioPar, d.precioDocena, d.precioCaja].every((p) => p == null)) {
     errores.precios = "Define el precio de al menos una modalidad";
   }
 
@@ -98,7 +98,6 @@ export async function guardarProducto(_prev: EstadoFormProducto, formData: FormD
     slug: `${slugify(d.nombre)}-${slugify(d.referencia)}`,
     categoria: d.categoria,
     descripcion: d.descripcion,
-    precioUnidad: d.precioUnidad,
     precioPar: d.precioPar,
     precioDocena: d.precioDocena,
     precioCaja: d.precioCaja,
@@ -154,7 +153,7 @@ export async function actualizacionRapida(cambios: CambioRapido[]): Promise<Resu
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos" };
 
   const sinPrecio = parsed.data.find(
-    (c) => c.precioUnidad == null && c.precioPar == null && c.precioDocena == null && c.precioCaja == null,
+    (c) => c.precioPar == null && c.precioDocena == null && c.precioCaja == null,
   );
   if (sinPrecio) {
     const p = await db().producto.findUnique({ where: { id: sinPrecio.id }, select: { referencia: true } });

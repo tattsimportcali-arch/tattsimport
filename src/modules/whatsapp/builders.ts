@@ -228,7 +228,7 @@ export function mensajeNovedades(refs: ReferenciaMensaje[], urlCatalogo: string)
     bloques.join("\n\n"),
     "",
     `Mira todo el catálogo: ${urlCatalogo}`,
-    "Por unidad, par, docena o caja. Despachos a toda Colombia 🚚",
+    "Por par, docena o caja. Despachos a toda Colombia 🚚",
   ].join("\n");
 }
 

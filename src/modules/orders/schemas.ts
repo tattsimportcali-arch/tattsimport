@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MODALIDADES } from "@/modules/products/modalidades";
+import { MODALIDADES, type Modalidad } from "@/modules/products/modalidades";
 import { TALLA_MAX, TALLA_MIN } from "@/modules/products/curvas";
 import { TRANSPORTADORAS } from "@/modules/shared/colombia";
 import { normalizarCelularCO } from "@/lib/formato";
@@ -8,7 +8,9 @@ export const idSchema = z.string().trim().min(1).max(40);
 
 export const itemCarritoSchema = z.object({
   productoId: idSchema,
-  modalidad: z.enum(MODALIDADES),
+  // Un navegador con la versión anterior de la página aún puede mandar "UNIDAD":
+  // en calzado es un par, así que se recibe como tal en vez de rechazar el pedido.
+  modalidad: z.enum(["UNIDAD", ...MODALIDADES]).transform((m): Modalidad => (m === "UNIDAD" ? "PAR" : m)),
   talla: z.number().int().min(TALLA_MIN).max(TALLA_MAX).nullable(),
   curva: z.record(z.string().regex(/^\d{1,2}$/), z.number().int().min(0).max(500)).nullable(),
   cantidad: z.number().int().min(1, "Mínimo 1").max(500, "Máximo 500 por referencia"),

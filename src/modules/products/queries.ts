@@ -13,7 +13,6 @@ const selectCatalogo = {
   nombre: true,
   descripcion: true,
   categoria: true,
-  precioUnidad: true,
   precioPar: true,
   precioDocena: true,
   precioCaja: true,

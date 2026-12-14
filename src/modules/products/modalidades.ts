@@ -1,15 +1,15 @@
 /**
- * Reglas de las 4 modalidades de venta (puro: lo usan el carrito en el navegador
+ * Reglas de las modalidades de venta (puro: lo usan el carrito en el navegador
  * para mostrar precios y el servidor para calcular el total oficial del pedido).
+ *
+ * En calzado una unidad ES un par: el detal se vende por PAR (una talla) y el mayor
+ * por DOCENA o CAJA (curva de tallas).
  */
 import { ModalidadVenta } from "@/generated/prisma/enums";
 
-export const MODALIDADES = [
-  ModalidadVenta.UNIDAD,
-  ModalidadVenta.PAR,
-  ModalidadVenta.DOCENA,
-  ModalidadVenta.CAJA,
-] as const;
+/** Modalidades que se venden hoy, en el orden en que se muestran. */
+export const MODALIDADES = [ModalidadVenta.PAR, ModalidadVenta.DOCENA, ModalidadVenta.CAJA] as const;
+export type Modalidad = (typeof MODALIDADES)[number];
 
 export const PARES_POR_DOCENA = 12;
 
@@ -21,28 +21,26 @@ type InfoModalidad = {
 };
 
 export const MODALIDAD_INFO: Record<ModalidadVenta, InfoModalidad> = {
-  UNIDAD: { etiqueta: "Unidad", plural: "Unidades", porCurva: false },
+  // Solo para leer pedidos viejos mientras el valor siga en la base de datos.
+  UNIDAD: { etiqueta: "Par", plural: "Pares", porCurva: false },
   PAR: { etiqueta: "Par", plural: "Pares", porCurva: false },
   DOCENA: { etiqueta: "Docena", plural: "Docenas", porCurva: true },
   CAJA: { etiqueta: "Caja", plural: "Cajas", porCurva: true },
 };
 
 export type ProductoConPrecios = {
-  precioUnidad: number | null;
   precioPar: number | null;
   precioDocena: number | null;
   precioCaja: number | null;
   paresPorCaja: number;
 };
 
-export function esModalidad(valor: unknown): valor is ModalidadVenta {
+export function esModalidad(valor: unknown): valor is Modalidad {
   return typeof valor === "string" && (MODALIDADES as readonly string[]).includes(valor);
 }
 
-export function precioModalidad(p: ProductoConPrecios, m: ModalidadVenta): number | null {
+export function precioModalidad(p: ProductoConPrecios, m: Modalidad): number | null {
   switch (m) {
-    case "UNIDAD":
-      return p.precioUnidad;
     case "PAR":
       return p.precioPar;
     case "DOCENA":
@@ -52,10 +50,7 @@ export function precioModalidad(p: ProductoConPrecios, m: ModalidadVenta): numbe
   }
 }
 
-/**
- * Pares físicos que trae 1 unidad de la modalidad.
- * UNIDAD y PAR cuentan como 1 par (son precios distintos para una sola talla).
- */
+/** Pares físicos que trae 1 paquete de la modalidad. */
 export function paresPorPaquete(p: Pick<ProductoConPrecios, "paresPorCaja">, m: ModalidadVenta): number {
   switch (m) {
     case "UNIDAD":
@@ -68,7 +63,7 @@ export function paresPorPaquete(p: Pick<ProductoConPrecios, "paresPorCaja">, m: 
   }
 }
 
-export function modalidadesDisponibles(p: ProductoConPrecios): ModalidadVenta[] {
+export function modalidadesDisponibles(p: ProductoConPrecios): Modalidad[] {
   return MODALIDADES.filter((m) => precioModalidad(p, m) != null);
 }
 
@@ -80,7 +75,7 @@ export function describirModalidad(m: ModalidadVenta, paresPorCaja: number): str
 }
 
 /** Precio por par redondeado, útil para comparar modalidades mayoristas. */
-export function precioPorPar(p: ProductoConPrecios, m: ModalidadVenta): number | null {
+export function precioPorPar(p: ProductoConPrecios, m: Modalidad): number | null {
   const precio = precioModalidad(p, m);
   if (precio == null) return null;
   return Math.round(precio / paresPorPaquete(p, m));

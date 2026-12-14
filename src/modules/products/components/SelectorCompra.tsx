@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
-import type { ModalidadVenta } from "@/generated/prisma/enums";
 import { Contador } from "@/components/ui/Contador";
 import { btnOro, cx } from "@/components/ui/estilos";
 import { formatCOP } from "@/lib/formato";
@@ -12,6 +11,7 @@ import { limpiarCurva, validarCurva, type Curva } from "../curvas";
 import {
   MODALIDAD_INFO,
   modalidadesDisponibles,
+  type Modalidad,
   paresPorPaquete,
   precioModalidad,
   precioPorPar,
@@ -21,19 +21,19 @@ import { EditorCurva } from "./EditorCurva";
 
 type Props = {
   producto: ProductoCatalogo;
-  modalidadInicial?: ModalidadVenta;
+  modalidadInicial?: Modalidad;
   /** "tarjeta": compacto para la grilla. "pagina": con cantidad y curva editable. */
   variante?: "tarjeta" | "pagina";
 };
 
 /**
  * Se elige la modalidad en la misma tarjeta y el precio cambia al instante.
- * Unidad y Par piden talla; Docena y Caja van con la curva estándar de la referencia
+ * Par (al detal) pide talla; Docena y Caja van con la curva estándar de la referencia
  * (en la página del producto se puede ajustar).
  */
 export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta" }: Props) {
   const disponibles = modalidadesDisponibles(producto);
-  const [modalidad, setModalidad] = useState<ModalidadVenta | undefined>(
+  const [modalidad, setModalidad] = useState<Modalidad | undefined>(
     modalidadInicial && disponibles.includes(modalidadInicial) ? modalidadInicial : disponibles[0],
   );
   const [talla, setTalla] = useState<string>("");
@@ -92,42 +92,44 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
 
   return (
     <div className={cx("flex flex-col", esPagina ? "gap-5" : "gap-2.5")}>
-      {/* Modalidad */}
-      <fieldset>
-        <legend className={esPagina ? "mb-2 text-sm font-semibold" : "sr-only"}>Modalidad de compra</legend>
-        <div className="grid grid-cols-2 gap-1.5">
-          {disponibles.map((m) => (
-            <label
-              key={m}
-              className={cx(
-                "flex cursor-pointer items-center justify-center rounded-lg border-2 font-semibold transition-colors",
-                esPagina ? "flex-col gap-0.5 py-2.5 text-sm" : "h-9 text-[13px]",
-                m === modalidad
-                  ? "border-oro bg-oro text-black"
-                  : "border-linea-fuerte text-texto hover:border-texto/40",
-              )}
-            >
-              <input
-                type="radio"
-                name={`modalidad-${idBase}`}
-                value={m}
-                checked={m === modalidad}
-                onChange={() => {
-                  setModalidad(m);
-                  setAvisoTalla(false);
-                }}
-                className="sr-only"
-              />
-              {MODALIDAD_INFO[m].etiqueta}
-              {esPagina && (
-                <span className={cx("text-xs font-bold tabular-nums", m === modalidad ? "text-black/75" : "text-suave")}>
-                  {formatCOP(precioModalidad(producto, m) ?? 0)}
-                </span>
-              )}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {/* Modalidad: solo si hay algo que elegir (con un único precio basta la etiqueta de abajo) */}
+      {disponibles.length > 1 && (
+        <fieldset>
+          <legend className={esPagina ? "mb-2 text-sm font-semibold" : "sr-only"}>Modalidad de compra</legend>
+          <div className={cx("grid gap-1.5", esPagina && disponibles.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+            {disponibles.map((m) => (
+              <label
+                key={m}
+                className={cx(
+                  "flex cursor-pointer items-center justify-center rounded-lg border-2 font-semibold transition-colors",
+                  esPagina ? "flex-col gap-0.5 py-2.5 text-sm" : "h-9 text-[13px]",
+                  m === modalidad
+                    ? "border-oro bg-oro text-black"
+                    : "border-linea-fuerte text-texto hover:border-texto/40",
+                )}
+              >
+                <input
+                  type="radio"
+                  name={`modalidad-${idBase}`}
+                  value={m}
+                  checked={m === modalidad}
+                  onChange={() => {
+                    setModalidad(m);
+                    setAvisoTalla(false);
+                  }}
+                  className="sr-only"
+                />
+                {MODALIDAD_INFO[m].etiqueta}
+                {esPagina && (
+                  <span className={cx("text-xs font-bold tabular-nums", m === modalidad ? "text-black/75" : "text-suave")}>
+                    {formatCOP(precioModalidad(producto, m) ?? 0)}
+                  </span>
+                )}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       {/* Precio al instante */}
       <div aria-live="polite">
@@ -150,7 +152,7 @@ export function SelectorCompra({ producto, modalidadInicial, variante = "tarjeta
         </p>
       </div>
 
-      {/* Talla (unidad / par) o curva (docena / caja) */}
+      {/* Talla (par) o curva (docena / caja) */}
       {!info.porCurva ? (
         <div>
           <label htmlFor={`talla-${idBase}`} className={esPagina ? "mb-1.5 block text-sm font-semibold" : "sr-only"}>

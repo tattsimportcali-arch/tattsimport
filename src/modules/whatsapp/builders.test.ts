@@ -49,7 +49,7 @@ const referencia: ReferenciaMensaje = {
   referencia: "TI-1001",
   tallas: [36, 37, 38, 39, 40, 41, 42, 43],
   precios: [
-    { modalidad: "UNIDAD", precio: 150_000, paresPorPaquete: 1 },
+    { modalidad: "PAR", precio: 150_000, paresPorPaquete: 1 },
     { modalidad: "DOCENA", precio: 1_260_000, paresPorPaquete: 12 },
     { modalidad: "CAJA", precio: 2_400_000, paresPorPaquete: 24 },
   ],
@@ -112,7 +112,7 @@ describe("difusión a bodegas", () => {
 describe("ofrecer a clientes", () => {
   it("lista precios por modalidad y el enlace del producto", () => {
     const texto = textoDe(linkOfrecerReferencia(referencia));
-    expect(texto).toContain("• Unidad: $150.000");
+    expect(texto).toContain("• Par: $150.000");
     expect(texto).toContain("• Caja de 24: $2.400.000");
     expect(texto).toContain("https://tatts.co/producto/retro-high-gold-ti-1001");
   });

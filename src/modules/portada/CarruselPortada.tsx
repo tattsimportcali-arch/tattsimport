@@ -249,7 +249,7 @@ function DiapositivaMayor() {
           <span className="brocha text-oro-texto">y al detal</span>
         </h2>
         <p className="mx-auto mt-4 max-w-[40ch] text-[15px] text-suave md:mx-0 md:text-base">
-          Compra por unidad, par, docena o caja y mira el precio al instante en cada referencia.
+          Por par al detal, o por docena y caja al por mayor. El precio cambia al instante en cada referencia.
         </p>
         <ul className="mt-5 flex flex-wrap justify-center gap-2 md:justify-start" aria-label="Modalidades de compra">
           {MODALIDADES.map((m) => (
@@ -258,8 +258,8 @@ function DiapositivaMayor() {
             </li>
           ))}
         </ul>
-        <Link href="/catalogo?modalidad=docena" className={cta}>
-          Ver precios por docena
+        <Link href="/catalogo" className={cta}>
+          Ver catálogo
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>

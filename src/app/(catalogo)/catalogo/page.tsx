@@ -16,7 +16,7 @@ import { aISO, diaEnColombia, sumarDias } from "@/modules/reports/periodos";
 
 export const metadata: Metadata = {
   title: "Catálogo",
-  description: "Sneakers y calzado de dama, caballero y niños por unidad, par, docena o caja. Bodega en Cali.",
+  description: "Sneakers y calzado de dama, caballero y niños por par, docena o caja. Bodega en Cali.",
 };
 
 const DIAS_NUEVO = 3;
@@ -94,6 +94,12 @@ async function Catalogo({ searchParams }: { searchParams: PageProps<"/catalogo">
   const categoriasChip = CATEGORIAS.filter(
     (c) => PRINCIPALES.includes(c) || c === categoria || productos.some((p) => p.categoria === c),
   );
+  // Docena y Caja aparecen cuando alguna referencia tiene ese precio. Si todo se vende
+  // solo por par, filtrar por modalidad no aporta nada y la fila se oculta.
+  const modalidadesChip = MODALIDADES.filter(
+    (m) => m === modalidad || productos.some((p) => precioModalidad(p, m) != null),
+  );
+  const mostrarModalidades = modalidad != null || modalidadesChip.length > 1;
 
   const ahora = new Date();
   const hoy = aISO(diaEnColombia(ahora));
@@ -145,20 +151,22 @@ async function Catalogo({ searchParams }: { searchParams: PageProps<"/catalogo">
                 </li>
               ))}
             </ul>
-            <ul className="fila-desliza flex gap-1 overflow-x-auto px-4 md:ml-auto" aria-label="Modalidad de venta">
-              <li>
-                <Chip href={hrefFiltros({ q, categoria })} activo={!modalidad} variante="modalidad">
-                  Todas
-                </Chip>
-              </li>
-              {MODALIDADES.map((m) => (
-                <li key={m}>
-                  <Chip href={hrefFiltros({ q, categoria, modalidad: m })} activo={modalidad === m} variante="modalidad">
-                    {MODALIDAD_INFO[m].etiqueta}
+            {mostrarModalidades && (
+              <ul className="fila-desliza flex gap-1 overflow-x-auto px-4 md:ml-auto" aria-label="Modalidad de venta">
+                <li>
+                  <Chip href={hrefFiltros({ q, categoria })} activo={!modalidad} variante="modalidad">
+                    Todas
                   </Chip>
                 </li>
-              ))}
-            </ul>
+                {modalidadesChip.map((m) => (
+                  <li key={m}>
+                    <Chip href={hrefFiltros({ q, categoria, modalidad: m })} activo={modalidad === m} variante="modalidad">
+                      {MODALIDAD_INFO[m].etiqueta}
+                    </Chip>
+                  </li>
+                ))}
+              </ul>
+            )}
           </nav>
         </div>
       </div>
@@ -253,7 +261,7 @@ function Chip({
 // ─── Cómo pedir (secuencia real: por eso va numerada) ─────────────────────────
 
 const PASOS = [
-  { titulo: "Elige y agrega", texto: "En cada zapato eliges unidad, par, docena o caja y ves el precio al instante." },
+  { titulo: "Elige y agrega", texto: "En cada zapato eliges talla y modalidad (par, docena o caja) y ves el precio al instante." },
   { titulo: "Envía tu pedido", texto: "En el carrito pones tu nombre, ciudad y WhatsApp. Se abre WhatsApp con todo el detalle." },
   { titulo: "Confirmamos y pagas", texto: "Te confirmamos disponibilidad y el total por WhatsApp. Pagas por Nequi, Bancolombia o Daviplata." },
   { titulo: "Despachamos", texto: "Enviamos con tu transportadora y te pasamos el número de guía." },

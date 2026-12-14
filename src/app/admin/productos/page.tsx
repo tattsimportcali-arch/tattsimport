@@ -42,7 +42,6 @@ async function Contenido({ searchParams }: { searchParams: PageProps<"/admin/pro
     activo: p.activo,
     tallas: p.tallas,
     paresPorCaja: p.paresPorCaja,
-    precioUnidad: p.precioUnidad,
     precioPar: p.precioPar,
     precioDocena: p.precioDocena,
     precioCaja: p.precioCaja,

@@ -54,7 +54,7 @@ export const productoFormSchema = z.object({
     .max(600, "Máximo 600 caracteres")
     .optional()
     .transform((v) => v || null),
-  precioUnidad: precio,
+  /** Precio al detal (un par de una talla). */
   precioPar: precio,
   precioDocena: precio,
   precioCaja: precio,
@@ -90,7 +90,6 @@ export function leerFormularioProducto(fd: FormData) {
     categoria: texto("categoria") ?? "",
     intencion: texto("intencion"),
     descripcion: texto("descripcion"),
-    precioUnidad: texto("precioUnidad"),
     precioPar: texto("precioPar"),
     precioDocena: texto("precioDocena"),
     precioCaja: texto("precioCaja"),
@@ -110,7 +109,6 @@ export const cambiosRapidosSchema = z
     z.object({
       id: z.string().trim().min(1).max(40),
       activo: z.boolean(),
-      precioUnidad: precioRapido,
       precioPar: precioRapido,
       precioDocena: precioRapido,
       precioCaja: precioRapido,

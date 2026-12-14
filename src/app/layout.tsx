@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     template: "%s | Tatts Import",
   },
   description:
-    "Bodega de calzado en el centro de Cali. Compra por unidad, par, docena o caja y recibe en cualquier ciudad de Colombia. Pedidos por WhatsApp.",
+    "Bodega de calzado en el centro de Cali. Compra por par, docena o caja y recibe en cualquier ciudad de Colombia. Pedidos por WhatsApp.",
   applicationName: "Tatts Import",
   openGraph: {
     type: "website",

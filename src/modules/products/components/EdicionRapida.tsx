@@ -10,7 +10,7 @@ import { aReferenciaMensaje } from "@/modules/orders/mappers";
 import { linkBuscarReferencia, linkOfrecerReferencia } from "@/modules/whatsapp/builders";
 import { actualizacionRapida, eliminarProducto } from "../actions";
 import { CATEGORIA_INFO, CATEGORIAS } from "../categorias";
-import { MODALIDAD_INFO, MODALIDADES } from "../modalidades";
+import { MODALIDAD_INFO, MODALIDADES, type Modalidad } from "../modalidades";
 import { FotoProducto } from "./FotoProducto";
 
 export type FilaRapida = {
@@ -23,7 +23,6 @@ export type FilaRapida = {
   activo: boolean;
   tallas: number[];
   paresPorCaja: number;
-  precioUnidad: number | null;
   precioPar: number | null;
   precioDocena: number | null;
   precioCaja: number | null;
@@ -31,9 +30,8 @@ export type FilaRapida = {
   lineasPedido: number;
 };
 
-type CampoPrecio = "precioUnidad" | "precioPar" | "precioDocena" | "precioCaja";
-const CAMPO: Record<(typeof MODALIDADES)[number], CampoPrecio> = {
-  UNIDAD: "precioUnidad",
+type CampoPrecio = "precioPar" | "precioDocena" | "precioCaja";
+const CAMPO: Record<Modalidad, CampoPrecio> = {
   PAR: "precioPar",
   DOCENA: "precioDocena",
   CAJA: "precioCaja",
@@ -99,7 +97,6 @@ export function EdicionRapida({ productos, siteUrl }: { productos: FilaRapida[];
     const cambios = cambiadas.map((p) => ({
       id: p.id,
       activo: activo(p),
-      precioUnidad: parsearPesos(valor(p, "precioUnidad")),
       precioPar: parsearPesos(valor(p, "precioPar")),
       precioDocena: parsearPesos(valor(p, "precioDocena")),
       precioCaja: parsearPesos(valor(p, "precioCaja")),
@@ -183,11 +180,11 @@ export function EdicionRapida({ productos, siteUrl }: { productos: FilaRapida[];
       )}
 
       {/* Encabezado de columnas (escritorio) */}
-      <div className="hidden grid-cols-[minmax(0,2.2fr)_6.5rem_repeat(4,minmax(0,1fr))_2.75rem] gap-3 px-3 text-xs font-semibold text-black/55 lg:grid">
+      <div className="hidden grid-cols-[minmax(0,2.2fr)_6.5rem_repeat(3,minmax(0,1fr))_2.75rem] gap-3 px-3 text-xs font-semibold text-black/55 lg:grid">
         <span>Referencia</span>
         <span>En la tienda</span>
         {MODALIDADES.map((m) => (
-          <span key={m}>{m === "CAJA" ? "Caja" : MODALIDAD_INFO[m].etiqueta}</span>
+          <span key={m}>{m === "PAR" ? "Par (detal)" : MODALIDAD_INFO[m].etiqueta}</span>
         ))}
         <span className="sr-only">Acciones</span>
       </div>
@@ -200,7 +197,7 @@ export function EdicionRapida({ productos, siteUrl }: { productos: FilaRapida[];
             <li
               key={p.id}
               className={cx(
-                "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-white p-3 lg:grid-cols-[minmax(0,2.2fr)_6.5rem_repeat(4,minmax(0,1fr))_2.75rem]",
+                "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-white p-3 lg:grid-cols-[minmax(0,2.2fr)_6.5rem_repeat(3,minmax(0,1fr))_2.75rem]",
                 modificada ? "border-oro-hondo ring-2 ring-oro/50" : "border-black/10",
               )}
             >
@@ -235,10 +232,11 @@ export function EdicionRapida({ productos, siteUrl }: { productos: FilaRapida[];
                 <span className="w-12">{enTienda ? "Visible" : "Oculta"}</span>
               </label>
 
-              <div className="col-span-2 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:contents">
+              <div className="col-span-2 grid grid-cols-3 gap-2 lg:contents">
                 {MODALIDADES.map((m) => {
                   const campo = CAMPO[m];
-                  const etiqueta = m === "CAJA" ? `Caja de ${p.paresPorCaja}` : MODALIDAD_INFO[m].etiqueta;
+                  const etiqueta =
+                    m === "CAJA" ? `Caja de ${p.paresPorCaja}` : m === "PAR" ? "Par (detal)" : MODALIDAD_INFO[m].etiqueta;
                   return (
                     <label key={m} className="flex flex-col gap-1 text-[11px] font-semibold text-black/50">
                       <span className="lg:sr-only">{etiqueta}</span>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ModalidadVenta } from "@/generated/prisma/enums";
+import type { Modalidad } from "../modalidades";
 import type { ProductoCatalogo } from "../queries";
 import { FotoProducto } from "./FotoProducto";
 import { SelectorCompra } from "./SelectorCompra";
@@ -11,7 +11,7 @@ export function TarjetaProducto({
   nuevo,
 }: {
   producto: ProductoCatalogo;
-  modalidad?: ModalidadVenta;
+  modalidad?: Modalidad;
   prioridad?: boolean;
   nuevo?: boolean;
 }) {

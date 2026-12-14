@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   return {
     title: p.nombre,
     description:
-      p.descripcion ?? `${p.nombre}, referencia ${p.referencia}. Por unidad, par, docena o caja en Tatts Import, Cali.`,
+      p.descripcion ?? `${p.nombre}, referencia ${p.referencia}. Por par, docena o caja en Tatts Import, Cali.`,
     // La foto del producto es la vista previa cuando se comparte el enlace por WhatsApp.
     openGraph: p.imagenId ? { images: [{ url: `/api/imagenes/${p.imagenId}`, alt: p.nombre }] } : undefined,
   };

@@ -1,7 +1,7 @@
 # Tatts Import · Catálogo en línea + pedidos por WhatsApp
 
 Catálogo web de la bodega de calzado **Tatts Import** (centro de Cali). El cliente arma su pedido por
-**unidad, par, docena o caja**, el pedido queda guardado y **se abre WhatsApp** con todo el detalle para
+**par (al detal), docena o caja (al por mayor)**, el pedido queda guardado y **se abre WhatsApp** con todo el detalle para
 terminar la venta allá. El panel `/admin` sirve para atender pedidos, actualizar el catálogo cada día y
 ver reportes **diarios, semanales y mensuales**.
 
@@ -58,13 +58,13 @@ La build no necesita estas variables ni la base de datos: se validan al primer u
 
 **Tienda** (`src/app/(catalogo)`)
 - Buscador por nombre o referencia, filtros por categoría (Dama, Caballero, Niño, Deportivo, Casual) y modalidad.
-- En cada tarjeta se elige la modalidad y el precio cambia al instante. Unidad y Par piden talla; Docena y Caja van con la curva estándar (ajustable en la página del producto).
+- En cada tarjeta se elige la modalidad y el precio cambia al instante. Par (el precio al detal: en calzado una unidad es un par) pide talla; Docena y Caja van con la curva estándar (ajustable en la página del producto).
 - Carrito lateral → nombre, ciudad, WhatsApp y transportadora (opcional) → **Enviar Pedido por WhatsApp**: se guarda como `PENDIENTE_WPP` y se abre `wa.me` con el mensaje armado. Si el navegador bloquea la apertura, la página del pedido deja el botón a mano.
 
 **Panel** (`/admin`, requiere contraseña)
 - **Pedidos:** resumen de hoy, filtros (Hoy, Pendientes, Completados, Cancelados) y búsqueda. Marcar **Completado** o **Cancelado** es un clic. Al completar se puede registrar el **valor final** y la **ganancia**. Botón para buscar la mercancía en los **grupos de difusión** de bodegas.
 - **Catálogo:** edición rápida para el día a día (precios por modalidad y "visible en la tienda" de todas las referencias, guardado en bloque), crear o duplicar referencias ("crear otra parecida"), tallas típicas por categoría, foto desde el celular (se comprime antes de subir), compartir una referencia o las **novedades de hoy** en listas de difusión de clientes.
-- **Reportes:** Diario, Semanal (lunes a domingo) y Mensual, con navegación a períodos anteriores: pedidos generados vs. completados, vendido, estimado pendiente, ticket promedio, ganancia, unidades/pares/docenas/cajas movidas, top 5 referencias, tabla por día y **descarga CSV**.
+- **Reportes:** Diario, Semanal (lunes a domingo) y Mensual, con navegación a períodos anteriores: pedidos generados vs. completados, vendido, estimado pendiente, ticket promedio, ganancia, pares/docenas/cajas movidas, top 5 referencias, tabla por día y **descarga CSV**.
 
 ## Tienda: portada y catálogo
 

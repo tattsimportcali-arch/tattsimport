@@ -6,9 +6,8 @@
  * el servidor al crear el pedido con los precios vigentes de la base de datos.
  */
 import { useSyncExternalStore } from "react";
-import type { ModalidadVenta } from "@/generated/prisma/enums";
 import { firmaCurva, type Curva } from "@/modules/products/curvas";
-import { esModalidad } from "@/modules/products/modalidades";
+import { esModalidad, type Modalidad } from "@/modules/products/modalidades";
 
 export type LineaCarrito = {
   clave: string;
@@ -17,7 +16,7 @@ export type LineaCarrito = {
   nombre: string;
   referencia: string;
   imagenId: string | null;
-  modalidad: ModalidadVenta;
+  modalidad: Modalidad;
   talla: number | null;
   curva: Curva | null;
   cantidad: number;
@@ -43,9 +42,33 @@ function lineaValida(l: unknown): l is LineaCarrito {
     typeof x.productoId === "string" &&
     typeof x.nombre === "string" &&
     esModalidad(x.modalidad) &&
+    (x.talla === null || typeof x.talla === "number") &&
+    (x.curva === null || (typeof x.curva === "object" && !Array.isArray(x.curva))) &&
     typeof x.cantidad === "number" &&
     typeof x.precioUnitario === "number"
   );
+}
+
+/**
+ * Limpia lo que venga de localStorage. Los carritos guardados cuando existía "Unidad"
+ * pasan a "Par" (en calzado es lo mismo) y, si ya había esa talla por par, se suman.
+ */
+export function normalizarLineas(crudas: unknown[]): LineaCarrito[] {
+  const porClave = new Map<string, LineaCarrito>();
+  for (const cruda of crudas) {
+    const l =
+      cruda && typeof cruda === "object" && (cruda as { modalidad?: unknown }).modalidad === "UNIDAD"
+        ? { ...cruda, modalidad: "PAR" }
+        : cruda;
+    if (!lineaValida(l)) continue;
+    const clave = claveLinea(l.productoId, l.modalidad, l.talla, l.curva);
+    const previa = porClave.get(clave);
+    porClave.set(
+      clave,
+      previa ? { ...previa, cantidad: Math.min(MAX_CANTIDAD, previa.cantidad + l.cantidad) } : { ...l, clave },
+    );
+  }
+  return [...porClave.values()];
 }
 
 function leerStorage(): Estado {
@@ -53,7 +76,7 @@ function leerStorage(): Estado {
     const crudo = window.localStorage.getItem(CLAVE_STORAGE);
     if (!crudo) return VACIO;
     const datos = JSON.parse(crudo) as { lineas?: unknown };
-    const lineas = Array.isArray(datos.lineas) ? datos.lineas.filter(lineaValida) : [];
+    const lineas = Array.isArray(datos.lineas) ? normalizarLineas(datos.lineas) : [];
     return { lineas, version: 0 };
   } catch {
     return VACIO;
@@ -97,7 +120,7 @@ const leerEstado = () => {
 };
 const leerEstadoServidor = () => VACIO;
 
-export function claveLinea(productoId: string, modalidad: ModalidadVenta, talla: number | null, curva: Curva | null) {
+export function claveLinea(productoId: string, modalidad: Modalidad, talla: number | null, curva: Curva | null) {
   return `${productoId}|${modalidad}|${talla ?? ""}|${curva ? firmaCurva(curva) : ""}`;
 }
 

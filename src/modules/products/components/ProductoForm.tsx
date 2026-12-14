@@ -18,7 +18,7 @@ const inicial: EstadoFormProducto = { mensaje: null, errores: {} };
 const PESO_MAXIMO_FOTO = 3.8 * 1024 * 1024;
 const TALLAS_INICIALES = [36, 37, 38, 39, 40, 41, 42, 43];
 
-type Precios = Record<"precioUnidad" | "precioPar" | "precioDocena" | "precioCaja", string>;
+type Precios = Record<"precioPar" | "precioDocena" | "precioCaja", string>;
 
 const pesos = (n: number | null | undefined) => (n != null ? formatCOP(n).slice(1) : "");
 
@@ -64,7 +64,6 @@ export function ProductoForm({ producto, plantilla }: { producto?: ProductoEdita
   );
   const [curvaCaja, setCurvaCaja] = useState<Curva>(base?.curvaCaja ?? curvaSugerida(TALLAS_INICIALES, 24));
   const [precios, setPrecios] = useState<Precios>({
-    precioUnidad: pesos(base?.precioUnidad),
     precioPar: pesos(base?.precioPar),
     precioDocena: pesos(base?.precioDocena),
     precioCaja: pesos(base?.precioCaja),
@@ -231,10 +230,12 @@ export function ProductoForm({ producto, plantilla }: { producto?: ProductoEdita
         </div>
       </Bloque>
 
-      <Bloque titulo="Precios por modalidad" ayuda="En pesos. Deja vacía la modalidad que no vendas.">
+      <Bloque
+        titulo="Precios por modalidad"
+        ayuda="En pesos. El par es el precio al detal; docena y caja son al por mayor. Deja vacía la modalidad que no vendas."
+      >
         <div className="grid gap-4 sm:grid-cols-2">
-          <CampoPrecio nombre="precioUnidad" etiqueta="Unidad" precios={precios} setPrecios={setPrecios} error={e.precioUnidad} />
-          <CampoPrecio nombre="precioPar" etiqueta="Par" precios={precios} setPrecios={setPrecios} error={e.precioPar} />
+          <CampoPrecio nombre="precioPar" etiqueta="Par (al detal)" precios={precios} setPrecios={setPrecios} error={e.precioPar} />
           <CampoPrecio
             nombre="precioDocena"
             etiqueta={`Docena (${PARES_POR_DOCENA} pares), precio total`}

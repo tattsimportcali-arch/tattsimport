@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import sharp from "sharp";
 import { PrismaClient } from "../src/generated/prisma/client";
-import type { CategoriaCalzado, EstadoPedido, ModalidadVenta, Transportadora } from "../src/generated/prisma/enums";
+import type { CategoriaCalzado, EstadoPedido, Transportadora } from "../src/generated/prisma/enums";
 import { curvaSugerida } from "../src/modules/products/curvas";
 import { slugify } from "../src/lib/formato";
 import { diaEnColombia, inicioDelDia, sumarDias } from "../src/modules/reports/periodos";
@@ -114,7 +114,6 @@ type Semilla = {
   nombre: string;
   categoria: CategoriaCalzado;
   descripcion: string;
-  precioUnidad: number | null;
   precioPar: number | null;
   precioDocena: number | null;
   precioCaja: number | null;
@@ -130,7 +129,6 @@ const productos: Semilla[] = [
     nombre: "Retro High Gold",
     categoria: "DEPORTIVO",
     descripcion: "Bota alta tipo retro en cuero sintético amarillo con detalles negros. Suela vulcanizada y plantilla acolchada.",
-    precioUnidad: 150_000,
     precioPar: 120_000,
     precioDocena: 1_260_000,
     precioCaja: 2_400_000,
@@ -144,7 +142,6 @@ const productos: Semilla[] = [
     nombre: "Runner Air Blanco Hielo",
     categoria: "DEPORTIVO",
     descripcion: "Tenis running livianos, malla transpirable y entresuela de alta amortiguación.",
-    precioUnidad: 120_000,
     precioPar: 98_000,
     precioDocena: 1_020_000,
     precioCaja: 1_440_000,
@@ -158,7 +155,6 @@ const productos: Semilla[] = [
     nombre: "Bota Urbana Café",
     categoria: "CABALLERO",
     descripcion: "Bota en cuero café con suela de taco antideslizante y cordón encerado.",
-    precioUnidad: 185_000,
     precioPar: 160_000,
     precioDocena: 1_740_000,
     precioCaja: null,
@@ -172,7 +168,6 @@ const productos: Semilla[] = [
     nombre: "Escolar Clásico Negro",
     categoria: "NINO",
     descripcion: "Zapato colegial en cuero negro, suela cosida y horma cómoda. Temporada escolar.",
-    precioUnidad: 75_000,
     precioPar: 62_000,
     precioDocena: 600_000,
     precioCaja: 1_080_000,
@@ -186,7 +181,6 @@ const productos: Semilla[] = [
     nombre: "Lona Casual Azul Marino",
     categoria: "CASUAL",
     descripcion: "Tenis de lona azul marino con suela de caucho blanca. Básico que se vende todo el año.",
-    precioUnidad: 65_000,
     precioPar: 55_000,
     precioDocena: 540_000,
     precioCaja: 1_008_000,
@@ -200,7 +194,6 @@ const productos: Semilla[] = [
     nombre: "Botín Dama Camel",
     categoria: "DAMA",
     descripcion: "Botín en gamuza sintética color camel, tacón bajo y cierre lateral.",
-    precioUnidad: 135_000,
     precioPar: 115_000,
     precioDocena: 1_200_000,
     precioCaja: 1_728_000,
@@ -280,11 +273,10 @@ async function sembrarPedidosDemo() {
   for (const { creado, diasAtras } of borradores) {
     const lineas = Array.from({ length: 1 + Math.floor(azar() * 2.4) }, () => {
       const p = elegir(catalogo);
-      const disponibles = (["UNIDAD", "PAR", "DOCENA", "CAJA"] as ModalidadVenta[]).filter(
-        (m) => ({ UNIDAD: p.precioUnidad, PAR: p.precioPar, DOCENA: p.precioDocena, CAJA: p.precioCaja })[m] != null,
-      );
+      const precios = { PAR: p.precioPar, DOCENA: p.precioDocena, CAJA: p.precioCaja };
+      const disponibles = (["PAR", "DOCENA", "CAJA"] as const).filter((m) => precios[m] != null);
       const modalidad = elegir(disponibles);
-      const precio = { UNIDAD: p.precioUnidad, PAR: p.precioPar, DOCENA: p.precioDocena, CAJA: p.precioCaja }[modalidad]!;
+      const precio = precios[modalidad]!;
       const porPaquete = modalidad === "DOCENA" ? 12 : modalidad === "CAJA" ? p.paresPorCaja : 1;
       const cantidad = modalidad === "CAJA" ? 1 : 1 + Math.floor(azar() * 2.5);
       const porCurva = modalidad === "DOCENA" || modalidad === "CAJA";

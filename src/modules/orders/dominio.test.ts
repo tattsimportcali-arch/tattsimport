@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { curvaSugerida, totalCurva, validarCurva } from "@/modules/products/curvas";
-import { paresPorPaquete, precioPorPar } from "@/modules/products/modalidades";
+import { esModalidad, modalidadesDisponibles, paresPorPaquete, precioPorPar } from "@/modules/products/modalidades";
+import { itemCarritoSchema } from "./schemas";
 import { formatCOP, normalizarCelularCO, parsearPesos } from "@/lib/formato";
 import { puedeTransicionar } from "./estados";
 
@@ -34,7 +35,21 @@ describe("curvas", () => {
 });
 
 describe("modalidades y dinero", () => {
-  const p = { precioUnidad: 150_000, precioPar: 120_000, precioDocena: 1_260_000, precioCaja: 2_400_000, paresPorCaja: 24 };
+  const p = { precioPar: 120_000, precioDocena: 1_260_000, precioCaja: 2_400_000, paresPorCaja: 24 };
+
+  it("el detal se vende por par: Unidad ya no es una modalidad", () => {
+    expect(modalidadesDisponibles(p)).toEqual(["PAR", "DOCENA", "CAJA"]);
+    expect(modalidadesDisponibles({ ...p, precioDocena: null, precioCaja: null })).toEqual(["PAR"]);
+    expect(esModalidad("UNIDAD")).toBe(false);
+    expect(esModalidad("PAR")).toBe(true);
+  });
+
+  it("un pedido que aún llega con UNIDAD se recibe como PAR", () => {
+    const base = { productoId: "abc", talla: 38, curva: null, cantidad: 2 };
+    expect(itemCarritoSchema.parse({ ...base, modalidad: "UNIDAD" }).modalidad).toBe("PAR");
+    expect(itemCarritoSchema.parse({ ...base, modalidad: "DOCENA" }).modalidad).toBe("DOCENA");
+    expect(itemCarritoSchema.safeParse({ ...base, modalidad: "MEDIA" }).success).toBe(false);
+  });
 
   it("calcula pares por paquete y precio por par", () => {
     expect(paresPorPaquete(p, "DOCENA")).toBe(12);

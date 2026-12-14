@@ -180,7 +180,7 @@ function Movido({ reporte }: { reporte: Reporte }) {
       <h2 id="titulo-movido" className="font-bold">
         Mercancía movida <span className="font-normal text-black/55">(pedidos completados)</span>
       </h2>
-      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {reporte.movido.map((m) => (
           <div key={m.modalidad}>
             <dt className="text-xs text-black/55">{MODALIDAD_INFO[m.modalidad].plural}</dt>
@@ -190,7 +190,7 @@ function Movido({ reporte }: { reporte: Reporte }) {
             )}
           </div>
         ))}
-        <div className="col-span-2 rounded-xl bg-papel px-3 py-2 sm:col-span-1">
+        <div className="rounded-xl bg-papel px-3 py-2">
           <dt className="text-xs text-black/55">Total de pares</dt>
           <dd className="cifra text-2xl">{reporte.paresMovidos}</dd>
         </div>
