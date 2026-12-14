@@ -12,9 +12,8 @@ datasource db {
   provider = "postgresql"
 }
 
+/// En calzado una unidad es un par: el detal va por PAR; DOCENA y CAJA son al por mayor.
 enum ModalidadVenta {
-  /// OBSOLETO: ya no se vende por unidad (es lo mismo que un par). Se retira en la siguiente migración.
-  UNIDAD
   PAR
   DOCENA
   CAJA
@@ -51,9 +50,6 @@ model Producto {
   categoria   CategoriaCalzado
 
   /// Precios por modalidad en COP. null = la referencia no se vende en esa modalidad.
-  /// OBSOLETO: en calzado una unidad es un par; el detal va en precioPar. La app ya no
-  /// lee ni escribe esta columna (@ignore) y la siguiente migración la elimina.
-  precioUnidad Int? @ignore
   /// Precio al detal: un par de una talla.
   precioPar    Int?
   /// Precio TOTAL de la docena (12 pares).

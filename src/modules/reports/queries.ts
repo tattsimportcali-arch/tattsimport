@@ -145,14 +145,9 @@ export async function obtenerReporte(rango: Rango, conDetalle: boolean): Promise
   };
 
   // ── Movido por modalidad (siempre todas, aunque sea en cero) ──
-  // Las líneas viejas en "Unidad" cuentan como par: en calzado es lo mismo.
   const movido = MODALIDADES.map((m) => {
-    const filas = movidoRaw.filter((x) => x.modalidad === m || (m === "PAR" && x.modalidad === "UNIDAD"));
-    return {
-      modalidad: m,
-      cantidad: filas.reduce((acc, f) => acc + (f._sum.cantidad ?? 0), 0),
-      pares: filas.reduce((acc, f) => acc + (f._sum.paresTotales ?? 0), 0),
-    };
+    const fila = movidoRaw.find((x) => x.modalidad === m);
+    return { modalidad: m, cantidad: fila?._sum.cantidad ?? 0, pares: fila?._sum.paresTotales ?? 0 };
   });
 
   // ── Top 5: nombre más reciente y número de pedidos distintos ──

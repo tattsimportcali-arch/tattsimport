@@ -20,9 +20,7 @@ type InfoModalidad = {
   porCurva: boolean;
 };
 
-export const MODALIDAD_INFO: Record<ModalidadVenta, InfoModalidad> = {
-  // Solo para leer pedidos viejos mientras el valor siga en la base de datos.
-  UNIDAD: { etiqueta: "Par", plural: "Pares", porCurva: false },
+export const MODALIDAD_INFO: Record<Modalidad, InfoModalidad> = {
   PAR: { etiqueta: "Par", plural: "Pares", porCurva: false },
   DOCENA: { etiqueta: "Docena", plural: "Docenas", porCurva: true },
   CAJA: { etiqueta: "Caja", plural: "Cajas", porCurva: true },
@@ -51,9 +49,8 @@ export function precioModalidad(p: ProductoConPrecios, m: Modalidad): number | n
 }
 
 /** Pares físicos que trae 1 paquete de la modalidad. */
-export function paresPorPaquete(p: Pick<ProductoConPrecios, "paresPorCaja">, m: ModalidadVenta): number {
+export function paresPorPaquete(p: Pick<ProductoConPrecios, "paresPorCaja">, m: Modalidad): number {
   switch (m) {
-    case "UNIDAD":
     case "PAR":
       return 1;
     case "DOCENA":
@@ -68,7 +65,7 @@ export function modalidadesDisponibles(p: ProductoConPrecios): Modalidad[] {
 }
 
 /** "Docena (12 pares)", "Caja (24 pares)", "Par" */
-export function describirModalidad(m: ModalidadVenta, paresPorCaja: number): string {
+export function describirModalidad(m: Modalidad, paresPorCaja: number): string {
   if (m === "DOCENA") return `Docena (${PARES_POR_DOCENA} pares)`;
   if (m === "CAJA") return `Caja (${paresPorCaja} pares)`;
   return MODALIDAD_INFO[m].etiqueta;
